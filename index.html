@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khu Di Tích Mộ Cụ Phó Bảng Nguyễn Sinh Sắc</title>
+    <style>
+        :root {
+            --primary-green: #1a472a;
+            --accent-gold: #f1c40f;
+            --text-white: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--primary-green);
+            color: var(--text-white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+        }
+
+        /* BANNER CHỦ THỂ */
+        .hero-section {
+            width: 100%;
+            height: 85vh;
+            position: relative;
+            background: url('https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/12/16/1765849526896_img_0400.webp') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55); 
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+        }
+
+        .hero-content h1 { 
+            color: var(--accent-gold); 
+            font-size: 3.2rem; 
+            margin-bottom: 10px; 
+            text-transform: uppercase;
+            text-shadow: 2px 2px 15px rgba(0,0,0,1);
+        }
+
+        .hero-content .sub-header { 
+            font-size: 1.3rem; 
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 5px rgba(0,0,0,1);
+        }
+
+        .hero-verification {
+            background: rgba(26, 71, 42, 0.85);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--accent-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .hero-verification audio { height: 40px; margin-bottom: 15px; }
+        .tag { font-weight: bold; color: var(--accent-gold); }
+
+        /* NỘI DUNG CHÍNH */
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .video-box {
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000;
+            cursor: pointer;
+        }
+
+        .video-thumbnail {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), 
+                              url('https://i.ytimg.com/vi/bIYJCtPQv7c/maxresdefault.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .play-btn {
+            width: 80px; height: 80px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+
+        .video-box:hover .play-btn { transform: scale(1.1); box-shadow: 0 0 20px var(--accent-gold); }
+
+        .play-btn::after {
+            content: '';
+            border-left: 25px solid #1a472a;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            margin-left: 8px;
+        }
+
+        .video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: none; }
+
+        /* FEATURE CARDS */
+        .features { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 50px; }
+
+        .feature-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .feature-card:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-10px); }
+        .feature-card span { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+        /* MODAL CẤU TRÚC MỚI: NỘI DUNG NGANG ẢNH (ẢNH TRÊN DƯỚI) */
+        .modal {
+            display: none; position: fixed; z-index: 2000; 
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.92);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background-color: #1e5a35;
+            margin: 2% auto;
+            padding: 40px;
+            width: 92%;
+            max-width: 1000px;
+            border-radius: 25px;
+            position: relative;
+            border: 1px solid rgba(241, 196, 15, 0.3);
+        }
+
+        .close { position: absolute; right: 25px; top: 20px; font-size: 35px; color: white; cursor: pointer; }
+        
+        /* Chia cột modal: 60% text - 40% ảnh */
+        .modal-layout {
+            display: flex;
+            gap: 30px;
+            text-align: left;
+            align-items: flex-start;
+        }
+
+        .modal-text-side {
+            flex: 1.5;
+        }
+
+        .modal-text-side h2 { 
+            color: var(--accent-gold); 
+            margin-top: 0; 
+            font-size: 2rem;
+            border-bottom: 2px solid var(--accent-gold);
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .modal-text-side p { font-size: 1.1rem; margin-bottom: 15px; }
+
+        /* Cột chứa 2 ảnh xếp trên dưới */
+        .modal-image-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .modal-image-side img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal-image-side i { font-size: 0.9rem; display: block; text-align: center; margin-top: 5px; opacity: 0.8; }
+
+        footer { margin: 50px 0; font-weight: bold; color: var(--accent-gold); letter-spacing: 1px; }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 900px) {
+            .modal-layout { flex-direction: column; }
+            .modal-text-side, .modal-image-side { width: 100%; }
+            .hero-content h1 { font-size: 2rem; }
+            .features { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>Di Tích Mộ Cụ Phó Bảng Nguyễn Sinh Sắc</h1>
+        <p class="sub-header">Hành trình về nguồn tại "Đất Sen Hồng" Cao Lãnh, Đồng Tháp</p>
+        
+        <div class="hero-verification">
+    <audio controls>
+        <source src="Voicechuyende.m4a" type="audio/x-m4a">
+        <source src="ten-file-cua-ban.m4a" type="audio/mp4">
+        Trình duyệt của bạn không hỗ trợ phát âm thanh.
+    </audio>
+    <div style="margin-top: 10px;">
+        <span class="tag">Học sinh:</span> LÊ NGUYỄN QUANG ĐỨC | 
+        <span class="tag">Lớp:</span> 12TH
+    </div>
+    </div>
+    </div>
+</section>
+<section style="background-color: #1a472a; padding: 40px 0; color: #ffffff; width: 100%;">
+    <div style="max-width: 1000px; margin: 0 auto; padding: 0 5%; font-family: 'Segoe UI', Arial, sans-serif;">
+        
+        <h2 style="font-size: 1.8rem; margin-bottom: 10px; font-weight: 600;">Giới thiệu</h2>
+        
+        <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 20px; font-weight: 300; text-align: justify;">
+            Khu di tích mộ Cụ Phó bảng Nguyễn Sinh Sắc thuộc tỉnh Đồng Tháp là một quần thể kiến trúc văn hóa đặc sắc, được xếp hạng di tích quốc gia. 
+            Nơi đây lưu giữ những giá trị lịch sử cao quý về thân sinh của Chủ tịch Hồ Chí Minh, với không gian tĩnh mịch và những công trình kiến trúc đậm chất Nam Bộ.
+        </p>
+        
+        <p style="font-size: 1.1rem; font-weight: 300;">
+            Địa chỉ: Số 123, Đường Phạm Hữu Lầu, Phường 4, TP. Cao Lãnh, tỉnh Đồng Tháp.
+        </p>
+
+        <h2 style="font-size: 1.8rem; margin-top: 50px; margin-bottom: 20px; font-weight: 600;">Video về Di Tích</h2>
+    </div>
+</section>
+
+<div class="container">
+    <div class="video-box" onclick="playVideo()">
+        <div class="video-thumbnail" id="thumb">
+            <div class="play-btn"></div>
+        </div>
+        <iframe id="ytPlayer" src="https://www.youtube.com/embed/bIYJCtPQv7c" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <div class="features">
+        <div class="feature-card" onclick="openModal('modalVomMo')">
+            <span>🏛️</span>
+            <h3>Vòm Mộ Cụ</h3>
+            <p>Kiến trúc vỏ sò độc đáo và ý nghĩa tâm linh sâu sắc.</p>
+        </div>
+        <div class="feature-card" onclick="openModal('modalNhaSan')">
+            <span>🏡</span>
+            <h3>Nhà Sàn Bác Hồ</h3>
+            <p>Không gian sống giản dị được tái hiện giữa lòng Miền Tây.</p>
+        </div>
+        <div class="feature-card" onclick="openModal('modalVanHoa')">
+            <span>🌸</span>
+            <h3>Làng Hòa An</h3>
+            <p>Khám phá nếp sống văn hóa truyền thống của người dân Nam Bộ.</p>
+        </div>
+    </div>
+
+    <footer>
+        THỰC HIỆN BỞI: LÊ NGUYỄN QUANG ĐỨC - LỚP 12TH
+    </footer>
+</div>
+
+<div id="modalVomMo" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('modalVomMo')">&times;</span>
+        <div class="modal-layout">
+            <div class="modal-text-side">
+                <h2>Vòm Mộ Cụ Phó Bảng</h2>
+                <p>Khu mộ Cụ Phó bảng Nguyễn Sinh Sắc được khởi công xây dựng vào năm 1975 và khánh thành năm 1977. Đây là công trình tri ân sâu sắc của nhân dân Đồng Tháp dành cho thân sinh Chủ tịch Hồ Chí Minh.</p>
+                <p>Điểm nhấn chính là vòm mộ hình vỏ sò khổng lồ, cao 4m, bao phủ lấy huyệt mộ. Phía trên vòm có khắc 9 con rồng cách điệu, tượng trưng cho vùng đất Cửu Long đang ôm ấp, bảo vệ giấc ngủ của Cụ.</p>
+                <p>Xung quanh mộ là hồ sen hình ngôi sao 5 cánh, tỏa hương thơm ngát quanh năm, tạo nên không gian vô cùng tĩnh mịch và tôn nghiêm.</p>
+            </div>
+            <div class="modal-image-side">
+                <div>
+                    <img src="https://thamhiemmekong.com/wp-content/uploads/2019/12/khu-di-tich-cu-pho-bang-nguyen-sinh-sac-dong-thap-1024x650.jpg" alt="Vòm mộ 1">
+                    <i>Kiến trúc vỏ sò bao quanh huyệt mộ</i>
+                </div>
+                <div>
+                    <img src="https://cdn.tienphong.vn/images/6eeddf86c8b24fc2da1aa07c4638f8340a6d481d61a1fe3fc16c44a44d40cc93158deec717373f002a00aa2eb1ac6bbda057865573074ade7b78fe7ea4fa7993/02-kdt-cu-pho-bang-nss.jpg" alt="Vòm mộ 2">
+                    <i>Hồ sen ngôi sao phía trước mộ</i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalNhaSan" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('modalNhaSan')">&times;</span>
+        <div class="modal-layout">
+            <div class="modal-text-side">
+                <h2>Nhà Sàn Bác Hồ</h2>
+                <p>Nhằm đáp ứng nguyện vọng của đồng bào miền Nam muốn được ngắm nhìn ngôi nhà của Bác, tỉnh Đồng Tháp đã xây dựng khu nhà sàn Bác Hồ với tỉ lệ 1:1 so với nguyên mẫu tại Hà Nội.</p>
+                <p>Mọi chi tiết từ cầu thang, gầm nhà, phòng làm việc đến chiếc giường đơn đều được phục dựng tỉ mỉ. Ngôi nhà sàn được bao quanh bởi vườn cây trĩu quả và ao cá thanh bình.</p>
+                <p>Đây là nơi giáo dục truyền thống cách mạng cho thế hệ trẻ, giúp khách tham quan cảm nhận rõ nét lối sống giản dị, thanh cao của vị lãnh tụ vĩ đại.</p>
+            </div>
+            <div class="modal-image-side">
+                <div>
+                    <img src="https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/12/16/1765849527470_dsc04911.webp" alt="Nhà sàn 1">
+                    <i>Mô hình nhà sàn Bác Hồ tại Cao Lãnh</i>
+                </div>
+                <div>
+                    <img src="https://th.bing.com/th/id/OIP.CKfWzZbzV3OERs1AY3uLGgHaEu?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Nhà sàn 2">
+                    <i>Khung cảnh xanh mát quanh nhà sàn</i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalVanHoa" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('modalVanHoa')">&times;</span>
+        <div class="modal-layout">
+            <div class="modal-text-side">
+                <h2>Không Gian Làng Hòa An</h2>
+                <p>Làng Hòa An xưa là nơi cụ Nguyễn Sinh Sắc đã từng sinh sống, bốc thuốc chữa bệnh và dạy học cho bà con nghèo trong thời gian ở Đồng Tháp.</p>
+                <p>Khu vực này phục dựng các ngôi nhà rường cổ, những vườn cây cảnh, hàng rào râm bụt và các dụng cụ sinh hoạt truyền thống của người dân Nam Bộ cuối thế kỷ 19, đầu thế kỷ 20.</p>
+                <p>Khách tham quan có thể tìm hiểu về lòng yêu nước, tinh thần hiếu học và sự gắn kết bền chặt của nhân dân địa phương đối với Cụ Phó bảng qua các tư liệu lịch sử được trưng bày.</p>
+            </div>
+            <div class="modal-image-side">
+                <div>
+                    <img src="https://vstatic.vietnam.vn/vietnam/resource/IMAGE/2025/12/16/1765849527237_hoa-20an.webp" alt="Văn hóa 1">
+                    <i>Tái hiện cổng làng Hòa An truyền thống</i>
+                </div>
+                <div>
+                    <img src="https://thamhiemmekong.com/wp-content/uploads/2019/12/khu-di-tich-cu-pho-bang-nguyen-sinh-sac-03.jpg" alt="Văn hóa 2">
+                
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function playVideo() {
+        document.getElementById('thumb').style.display = 'none';
+        const player = document.getElementById('ytPlayer');
+        player.style.display = 'block';
+        player.src += "?autoplay=1";
+    }
+    function openModal(id) { document.getElementById(id).style.display = "block"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    window.onclick = function(e) { if (e.target.className === 'modal') { e.target.style.display = "none"; } }
+</script>
+
+</body>
+</html>
